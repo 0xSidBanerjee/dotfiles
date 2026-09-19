@@ -1,0 +1,219 @@
+#!/usr/bin/env bash
+# lf previewer — images, video, PDF, text, archives
+# lf r27 reads stdout line-by-line (max = pane height); must exit 0.
+set -uo pipefail
+
+file="${1:?}"
+width="${2:-80}"
+height="${3:-40}"
+width=$((width - 4))
+height=$((height - 4))
+((width < 10)) && width=10
+((height < 6)) && height=6
+
+max_lines=$((height > 0 ? height : 20))
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/lf"
+thumb_dir="$cache/thumbnails"
+mkdir -p "$thumb_dir"
+
+header() {
+  printf '\033[38;5;245m%s\033[0m\n' "$1"
+}
+
+meta_line() {
+  printf '  \033[38;5;245m%s\033[0m \033[38;5;252m%s\033[0m\n' "$1" "$2"
+}
+
+# Directories: lf handles these in printDir(); exit 1 so lf skips caching.
+if [[ -d $file ]]; then
+  header "Directory"
+  meta_line "Name" "$(basename "$file")"
+  meta_line "Items" "$(find "$file" -mindepth 1 -maxdepth 1 2>/dev/null | wc -l | tr -d ' ')"
+  command -v eza >/dev/null 2>&1 && {
+    echo
+    eza -1 --icons --color=always "$file" 2>/dev/null | head -n "$max_lines" || true
+  }
+  exit 1
+fi
+
+chafa_format() {
+  case "${TERM_PROGRAM:-}${GHOSTTY_RESOURCES_DIR:-}${KITTY_WINDOW_ID:-}" in
+    *ghostty*|*Ghostty*|*kitty*|*Kitty*) printf '%s' kitty ;;
+    *) printf '%s' symbols ;;
+  esac
+}
+
+render_image() {
+  local src=$1
+  if command -v chafa >/dev/null 2>&1; then
+    chafa --size "${width}x${height}" --format "$(chafa_format)" --colors full "$src" 2>/dev/null || true
+    return 0
+  fi
+
+  if command -v magick >/dev/null 2>&1; then
+    magick "$src" -resize "${width}x${height}!" -colors 16 txt:- 2>/dev/null | awk -v w="$width" '
+      NR > 1 {
+        split($2, rgb, ",")
+        lum = 0.299 * rgb[1] + 0.587 * rgb[2] + 0.114 * rgb[3]
+        if (lum > 210) c = " "
+        else if (lum > 170) c = "."
+        else if (lum > 130) c = ":"
+        else if (lum > 90) c = "-"
+        else if (lum > 50) c = "+"
+        else c = "#"
+        printf c
+        if ((NR - 1) % w == 0) print ""
+      }' || true
+    return 0
+  fi
+
+  return 1
+}
+
+preview_image() {
+  header "Image"
+  meta_line "File" "$(basename "$file")"
+  if command -v identify >/dev/null 2>&1; then
+    meta_line "Size" "$(identify -format '%wx%h' "$file" 2>/dev/null || echo '?')"
+  fi
+  echo
+  render_image "$file" || meta_line "Tip" "brew install chafa"
+}
+
+thumb_for() {
+  local src=$1
+  local key
+  key=$(printf '%s' "$src" | md5 -q 2>/dev/null || printf '%s' "$src" | md5sum | awk '{print $1}')
+  printf '%s/%s.png' "$thumb_dir" "$key"
+}
+
+preview_video() {
+  local thumb
+  thumb=$(thumb_for "$file")
+
+  header "Video"
+  if command -v ffprobe >/dev/null 2>&1; then
+    meta_line "Duration" "$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$file" 2>/dev/null | awk '{printf "%dm %ds", int($1/60), int($1%60)}' || echo '?')"
+    meta_line "Resolution" "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$file" 2>/dev/null || echo '?')"
+    meta_line "Codec" "$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default=nw=1:nk=1 "$file" 2>/dev/null || echo '?')"
+  fi
+  echo
+
+  if [[ ! -f $thumb ]]; then
+    if command -v ffmpegthumbnailer >/dev/null 2>&1; then
+      ffmpegthumbnailer -i "$file" -o "$thumb" -s 0 -t 10% 2>/dev/null || true
+    elif command -v ffmpeg >/dev/null 2>&1; then
+      ffmpeg -loglevel error -ss 00:00:03 -i "$file" -vframes 1 -y "$thumb" 2>/dev/null || true
+    fi
+  fi
+
+  if [[ -f $thumb ]]; then
+    render_image "$thumb" || true
+  else
+    meta_line "Tip" "brew install chafa ffmpeg"
+  fi
+}
+
+preview_pdf() {
+  local thumb pdf_base
+  pdf_base=$(thumb_for "$file")
+  thumb="${pdf_base%.png}-pdf.png"
+
+  header "PDF"
+  if command -v pdfinfo >/dev/null 2>&1; then
+    meta_line "Pages" "$(pdfinfo "$file" 2>/dev/null | awk '/^Pages:/ {print $2}' || echo '?')"
+  fi
+  echo
+
+  if [[ ! -f $thumb ]]; then
+    pdftoppm -f 1 -l 1 -scale-to-x 800 -singlefile "$file" "${thumb%.png}" 2>/dev/null || true
+  fi
+
+  if [[ -f $thumb ]]; then
+    render_image "$thumb" || true
+  elif command -v pdftotext >/dev/null 2>&1; then
+    header "Page 1"
+    pdftotext -f 1 -l 1 "$file" - 2>/dev/null | head -n "$max_lines" || true
+  else
+    meta_line "Tip" "brew install chafa poppler"
+  fi
+}
+
+preview_text() {
+  if command -v bat >/dev/null 2>&1; then
+    bat --color=always --style=numbers,changes --line-range "1:$((max_lines + 5))" \
+      --terminal-width "$width" "$file" 2>/dev/null || true
+    return
+  fi
+  head -n "$max_lines" "$file" 2>/dev/null || true
+}
+
+preview_markdown() {
+  if command -v glow >/dev/null 2>&1; then
+    glow --width "$width" -p "$file" 2>/dev/null | head -n "$max_lines" || true
+    return
+  fi
+  preview_text
+}
+
+preview_archive() {
+  header "Archive"
+  meta_line "File" "$(basename "$file")"
+  echo
+  case "${file##*.}" in
+    zip) unzip -l "$file" 2>/dev/null | head -n "$max_lines" || true ;;
+    tar|gz|bz2|xz|tgz|tbz|txz)
+      tar -tvf "$file" 2>/dev/null | head -n "$max_lines" || true ;;
+    7z) 7z l "$file" 2>/dev/null | head -n "$max_lines" || true ;;
+    rar) unrar l "$file" 2>/dev/null | head -n "$max_lines" || true ;;
+    *) file -b "$file" 2>/dev/null || true ;;
+  esac
+}
+
+preview_audio() {
+  header "Audio"
+  meta_line "File" "$(basename "$file")"
+  if command -v ffprobe >/dev/null 2>&1; then
+    meta_line "Duration" "$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$file" 2>/dev/null | awk '{printf "%dm %ds", int($1/60), int($1%60)}' || echo '?')"
+    meta_line "Bitrate" "$(ffprobe -v error -show_entries format=bit_rate -of default=nw=1:nk=1 "$file" 2>/dev/null | awk '{printf "%.0f kbps", $1/1000}' || echo '?')"
+  fi
+}
+
+mime=$(file --dereference --brief --mime-type "$file" 2>/dev/null || echo application/octet-stream)
+ext=${file##*.}
+ext=${ext,,}
+
+case "$mime" in
+  image/*) preview_image ;;
+  video/*) preview_video ;;
+  application/pdf) preview_pdf ;;
+  text/markdown*|text/x-markdown*) preview_markdown ;;
+  text/*|application/json|application/xml|application/javascript|application/x-shellscript|inode/x-empty)
+    preview_text
+    ;;
+  application/zip|application/x-7z-compressed|application/x-rar*|application/x-tar|application/gzip|application/x-xz)
+    preview_archive
+    ;;
+  audio/*) preview_audio ;;
+  *)
+    case "$ext" in
+      md|markdown) preview_markdown ;;
+      zip|tar|gz|bz2|xz|tgz|7z|rar) preview_archive ;;
+      jpg|jpeg|png|gif|webp|bmp|svg|ico|tif|tiff) preview_image ;;
+      mp4|mkv|webm|mov|avi|flv|m4v) preview_video ;;
+      mp3|flac|wav|ogg|opus|m4a) preview_audio ;;
+      pdf) preview_pdf ;;
+      *)
+        if [[ -r $file ]] && head -c 1024 "$file" 2>/dev/null | grep -Iq .; then
+          preview_text
+        else
+          header "Binary"
+          file -b "$file" 2>/dev/null || true
+        fi
+        ;;
+    esac
+    ;;
+esac
+
+exit 0

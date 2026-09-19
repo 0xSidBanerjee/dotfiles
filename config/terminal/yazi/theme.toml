@@ -1,0 +1,205 @@
+# Catppuccin Mocha — matches sway-dotfiles layout (Gruvbox on Fedora)
+# Palette: base #1e1e2e, surface0 #313244, text #cdd6f4, overlay0 #6c7086,
+# peach #fab387, yellow #f9e2af, sapphire #74c7ec, mauve #cba6f7,
+# green #a6e3a1, red #f38ba8
+
+# : Manager {{{
+
+[mgr]
+cwd = { fg = "#74c7ec" }
+
+find_keyword = { fg = "#fab387", bold = true, italic = true, underline = true }
+find_position = { fg = "#f9e2af", bg = "reset", bold = true, italic = true }
+
+symlink_target = { fg = "#cba6f7", italic = true }
+
+marker_copied = { fg = "#a6e3a1", bg = "#a6e3a1" }
+marker_cut = { fg = "#f38ba8", bg = "#f38ba8" }
+marker_marked = { fg = "#74c7ec", bg = "#74c7ec" }
+marker_selected = { fg = "#f9e2af", bg = "#f9e2af" }
+marker_symbol = "│"
+
+count_copied = { fg = "#1e1e2e", bg = "#a6e3a1" }
+count_cut = { fg = "#1e1e2e", bg = "#f38ba8" }
+count_selected = { fg = "#1e1e2e", bg = "#f9e2af" }
+
+border_symbol = "│"
+border_style = { fg = "#6c7086" }
+
+# : }}}
+
+
+# : Tabs {{{
+
+[tabs]
+active = { fg = "#1e1e2e", bg = "#fab387", bold = true }
+inactive = { fg = "#cdd6f4", bg = "#313244" }
+
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+# : }}}
+
+
+# : Mode {{{
+
+[mode]
+normal_main = { fg = "#1e1e2e", bg = "#a6e3a1", bold = true }
+normal_alt = { fg = "#cdd6f4", bg = "#313244" }
+
+select_main = { fg = "#1e1e2e", bg = "#fab387", bold = true }
+select_alt = { fg = "#cdd6f4", bg = "#313244" }
+
+unset_main = { fg = "#1e1e2e", bg = "#f38ba8", bold = true }
+unset_alt = { fg = "#cdd6f4", bg = "#313244" }
+
+# : }}}
+
+
+# : Indicator {{{
+
+[indicator]
+parent = { reversed = true }
+current = { reversed = true }
+preview = { underline = true }
+padding = { open = " ", close = " " }
+
+# : }}}
+
+
+# : Status {{{
+
+[status]
+overall = { fg = "#cdd6f4" }
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+perm_sep = { fg = "#6c7086" }
+perm_type = { fg = "#313244" }
+perm_read = { fg = "#a6e3a1" }
+perm_write = { fg = "#fab387" }
+perm_exec = { fg = "#74c7ec" }
+
+progress_label = { fg = "#cdd6f4", bold = true }
+progress_normal = { fg = "#a6e3a1", bg = "#313244" }
+progress_error = { fg = "#f38ba8", bg = "#313244" }
+
+# : }}}
+
+
+# : Which {{{
+
+[which]
+cols = 3
+mask = { bg = "#313244" }
+cand = { fg = "#74c7ec" }
+rest = { fg = "#6c7086" }
+desc = { fg = "#fab387" }
+separator = "  "
+separator_style = { fg = "#6c7086" }
+
+# : }}}
+
+
+# : Confirmation {{{
+
+[confirm]
+border = { fg = "#6c7086" }
+title = { fg = "#74c7ec" }
+body = { fg = "#cdd6f4" }
+list = { fg = "#f9e2af" }
+btn_yes = { reversed = true, fg = "#cdd6f4" }
+btn_no = {}
+btn_labels = [ " [Y]es ", " (N)o " ]
+
+# : }}}
+
+
+# : Spotter {{{
+
+[spot]
+border = { fg = "#74c7ec" }
+title = { fg = "#74c7ec" }
+
+tbl_col = { fg = "#74c7ec" }
+tbl_cell = { fg = "#fab387", reversed = true }
+
+# : }}}
+
+
+# : Notification {{{
+
+[notify]
+title_info = { fg = "#a6e3a1" }
+title_warn = { fg = "#fab387" }
+title_error = { fg = "#f38ba8" }
+
+# : }}}
+
+
+# : Picker {{{
+
+[pick]
+border = { fg = "#74c7ec" }
+active = { fg = "#fab387", bold = true }
+inactive = { fg = "#cdd6f4" }
+
+# : }}}
+
+
+# : Input {{{
+
+[input]
+border = { fg = "#6c7086" }
+title = { fg = "#74c7ec" }
+value = { fg = "#cdd6f4" }
+selected = { reversed = true }
+
+# : }}}
+
+
+# : Completion {{{
+
+[cmp]
+border = { fg = "#6c7086" }
+active = { reversed = true, fg = "#74c7ec" }
+inactive = { fg = "#cdd6f4" }
+
+# : }}}
+
+
+# : Tasks {{{
+
+[tasks]
+border = { fg = "#6c7086" }
+title = { fg = "#74c7ec" }
+hovered = { fg = "#fab387", underline = true }
+
+# : }}}
+
+
+# : Help {{{
+
+[help]
+border = { fg = "#6c7086" }
+chord = { fg = "#74c7ec" }
+action = { fg = "#fab387" }
+hovered = { reversed = true, bold = true }
+
+# : }}}
+
+
+# : File types {{{
+
+[filetype]
+rules = [
+  { mime = "**/image/*", fg = "#cba6f7" },
+  { mime = "**/{audio,video}/*", fg = "#fab387" },
+  { mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#f38ba8" },
+  { mime = "**/application/{pdf,doc,rtf}", fg = "#a6e3a1" },
+  { url = "*", is = "exec", fg = "#a6e3a1" },
+  { url = "*/", fg = "#74c7ec" },
+  { url = "*", fg = "#cdd6f4" },
+]
+
+# : }}}

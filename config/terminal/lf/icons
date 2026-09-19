@@ -1,0 +1,85 @@
+# vim:ft=conf
+# Nerd Font icons for lf r27 (2-column format only — no color column)
+# Requires Cascadia Mono NF (or similar) in Ghostty
+
+# file types (order matters)
+ln 
+or 
+tw 󰊢
+ow 
+st 󰊢
+di 󰉋
+pi 󰟦
+so 󰆨
+bd 󰍹
+cd 󰍺
+su 󰀾
+sg 󰀾
+ex 
+fi 󰈔
+
+# media
+*.jpg 
+*.jpeg 
+*.png 
+*.gif 
+*.webp 
+*.svg 
+*.bmp 
+*.ico 
+*.mp4 
+*.mkv 
+*.webm 
+*.mov 
+*.avi 
+*.mp3 
+*.flac 
+*.wav 
+*.ogg 
+*.pdf 
+
+# archives
+*.tar 
+*.tgz 
+*.zip 
+*.gz 
+*.bz2 
+*.xz 
+*.zst 
+*.7z 
+*.rar 
+
+# languages & config
+*.md 
+*.json 
+*.yaml 
+*.yml 
+*.toml 
+*.sh 
+*.zsh 
+*.py 
+*.rs 
+*.go 
+*.js 
+*.ts 
+*.tsx 
+*.css 
+*.html 
+*.vim 
+*.java 
+*.gradle 
+*.properties 
+*.xml 󰗀
+*.class 
+
+# project files
+.gitignore 
+Makefile 
+README.md 
+Dockerfile 
+docker-compose.yml 
+docker-compose.yaml 
+LICENSE 
+build.gradle 
+settings.gradle 
+gradlew 

@@ -1,0 +1,174 @@
+# Minimal Catppuccin Mocha prompt — colored text only, no backgrounds or icon glyphs
+"$schema" = "https://starship.rs/config-schema.json"
+
+palette = "catppuccin_mocha"
+scan_timeout = 100
+command_timeout = 500
+follow_symlinks = false
+add_newline = false
+
+format = """
+$directory\
+$git_branch\
+$git_status\
+${custom.git_worktree}\
+$line_break\
+$character\
+"""
+right_format = "$docker_context$nodejs$java$python$rust$golang$kotlin$package$cmd_duration"
+
+[directory]
+style = "bold fg:teal"
+format = "[$path]($style) "
+truncation_length = 4
+truncate_to_repo = true
+
+[git_branch]
+symbol = "on "
+style = "fg:blue"
+format = "[$symbol$branch]($style)"
+
+[git_status]
+style = "fg:yellow"
+format = "[$all_status$ahead_behind]($style)"
+staged = "[+${count}](green)"
+modified = "[!${count}](yellow)"
+renamed = "[>${count}](blue)"
+deleted = "[-${count}](red)"
+untracked = "[?${count}](red)"
+stashed = "[=${count}](mauve)"
+conflicted = "[x${count}](red bold)"
+ahead = "[^${count}](teal)"
+behind = "[v${count}](peach)"
+diverged = "[^${ahead_count}v${behind_count}](mauve)"
+
+[custom.git_worktree]
+description = "Git worktree indicator"
+command = """
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  common_dir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+  git_dir=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)
+  if [ "$common_dir" != "$git_dir" ]; then
+    echo " wt"
+  fi
+fi
+"""
+when = "git rev-parse --is-inside-work-tree >/dev/null 2>&1"
+format = "[$output](fg:green)"
+require_repo = true
+ignore_timeout = true
+
+[character]
+success_symbol = "[>](bold fg:green)"
+error_symbol = "[x](bold fg:red)"
+vimcmd_symbol = "[<](bold fg:yellow)"
+
+[nodejs]
+symbol = "node"
+style = "fg:green"
+format = " [$symbol $version]($style)"
+
+[java]
+symbol = "java"
+style = "fg:blue"
+format = " [$symbol $version]($style)"
+
+[python]
+symbol = "py"
+style = "fg:yellow"
+format = " [$symbol $version]($style)"
+
+[rust]
+symbol = "rs"
+style = "fg:peach"
+format = " [$symbol $version]($style)"
+
+[golang]
+symbol = "go"
+style = "fg:teal"
+format = " [$symbol $version]($style)"
+detect_files = ["go.mod"]
+
+[kotlin]
+symbol = "kt"
+style = "fg:mauve"
+format = " [$symbol $version]($style)"
+
+[docker_context]
+symbol = "docker"
+style = "fg:blue"
+format = " [$symbol $context]($style)"
+only_with_files = true
+
+[cmd_duration]
+min_time = 1_000
+style = "fg:yellow"
+format = " [${duration}]($style)"
+
+[package]
+style = "fg:lavender"
+format = " [$symbol $version]($style)"
+
+[username]
+disabled = true
+
+[line_break]
+disabled = false
+
+[time]
+disabled = true
+
+[custom.giturl]
+disabled = true
+
+[os]
+disabled = true
+
+[memory_usage]
+disabled = true
+
+[aws]
+disabled = true
+
+[kubernetes]
+disabled = true
+
+[bun]
+disabled = true
+
+[c]
+disabled = true
+
+[php]
+disabled = true
+
+[haskell]
+disabled = true
+
+[palettes.catppuccin_mocha]
+crust = "#11111b"
+mantle = "#181825"
+base = "#1e1e2e"
+surface0 = "#313244"
+surface1 = "#45475a"
+surface2 = "#585b70"
+text = "#cdd6f4"
+subtext0 = "#a6adc8"
+subtext1 = "#bac2de"
+red = "#f38ba8"
+green = "#a6e3a1"
+yellow = "#f9e2af"
+teal = "#94e2d5"
+blue = "#89b4fa"
+sapphire = "#74c7ec"
+mauve = "#cba6f7"
+lavender = "#b4befe"
+peach = "#fab387"
+maroon = "#eba0ac"
+pink = "#f5c2e7"
+flamingo = "#f2cdcd"
+rosewater = "#f5e0dc"
+overlay0 = "#6c7086"
+overlay1 = "#7f849c"
+overlay2 = "#9399b2"
+sky = "#89dceb"

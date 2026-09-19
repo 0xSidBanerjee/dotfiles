@@ -1,0 +1,32 @@
+# Cascadia Mono NF — Powerline + Nerd Font glyphs for Starship
+font-family = Cascadia Mono NF
+font-size = 12
+font-family-bold = Cascadia Mono NF
+font-family-italic = Cascadia Mono NF
+
+theme = catppuccin-mocha
+cursor-style = bar
+scrollback-limit = 10000
+
+# macOS blur — preserved from existing config (do not change)
+background-opacity = 0.7
+background-blur-radius = 20
+
+window-decoration = true
+macos-option-as-alt = true
+
+# Tabs
+keybind = ctrl+tab=next_tab
+keybind = ctrl+shift+tab=previous_tab
+keybind = ctrl+t=new_tab
+keybind = ctrl+d=close_tab
+
+# Splits
+keybind = ctrl+shift+|=new_split:right
+keybind = ctrl+shift+-=new_split:down
+
+# Pane navigation
+keybind = ctrl+shift+h=goto_split:left
+keybind = ctrl+shift+l=goto_split:right
+keybind = ctrl+shift+k=goto_split:up
+keybind = ctrl+shift+j=goto_split:down

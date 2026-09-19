@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Clear terminal graphics after lf preview (Kitty/Ghostty protocol)
+if [[ -n ${TMUX-} ]]; then
+  printf '\033Ptmux;\033\033_Ga=d,d\033\\\033\\'
+else
+  printf '\033_Ga=d,d\033\\'
+fi

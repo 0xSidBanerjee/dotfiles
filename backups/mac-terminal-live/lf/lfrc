@@ -1,0 +1,125 @@
+# lf — Catppuccin Mocha aesthetic file manager
+# Deploy: ~/.config/lf/
+
+set shell bash
+set shellopts '-eu'
+set ifs "\n"
+
+# ── Layout ───────────────────────────────────────────────────────────────────
+set ratios 2:3:5
+set scrolloff 8
+set drawbox true
+set preview true
+set icons true
+set number true
+set relativenumber false
+set mouse true
+set tabstop 4
+
+# ── Sort & info column ───────────────────────────────────────────────────────
+set sortby natural
+set dirfirst true
+set dironly false
+set dircache false
+set reverse false
+set info size:time
+set infotimefmtnew ' %b %d %H:%M '
+set infotimefmtold ' %b %d %Y '
+
+# ── Search ───────────────────────────────────────────────────────────────────
+set incsearch true
+set incfilter true
+set ignorecase true
+set smartcase true
+set anchorfind true
+set globsearch true
+set findlen 2
+
+# ── Catppuccin prompt & errors ───────────────────────────────────────────────
+set promptfmt "\033[38;5;114m \033[0m\033[1;38;5;252m%d\033[0m\033[38;5;245m%f\033[0m"
+set errorfmt "\033[38;5;252m\033[48;5;203m %s \033[0m"
+set tagfmt "\033[38;5;215m %s \033[0m"
+
+# ── Preview pipeline ─────────────────────────────────────────────────────────
+set previewer ~/.config/lf/preview
+set cleaner ~/.config/lf/cleaner
+
+# ── Pane ratios (z + digit) ──────────────────────────────────────────────────
+map z1 :set ratios 1:2
+map z2 :set ratios 2:3
+map z3 :set ratios 2:3:5
+map z4 :set ratios 1:2:3:5
+
+# ── Info toggles ─────────────────────────────────────────────────────────────
+map zs :set sortby size; set info size
+map zt :set sortby time; set info time
+map za :set sortby natural; set info size:time
+
+# ── Navigation extras ────────────────────────────────────────────────────────
+map gh cd ~
+map gd cd ~/Documents
+map gD cd ~/Documents/dotfiles
+map updir
+map open
+map half-up
+map half-down
+map J scroll-down
+map K scroll-up
+
+# ── File ops ─────────────────────────────────────────────────────────────────
+map a :push %mkdir
+map E :extract
+map D :delete
+map :delete
+map x $$f
+map :rename
+
+# ── Open files (dirs still use lf's built-in cd on Enter/l) ───────────────────
+cmd open &{{
+  set -f
+  case "$(file --brief --mime-type -L "$f")" in
+    text/*|application/json|application/xml|inode/x-empty)
+      "${EDITOR:-vi}" "$f"
+      ;;
+    *)
+      open "$f" >/dev/null 2>&1 &
+      ;;
+  esac
+}}
+
+map o &open "$f" >/dev/null 2>&1 &
+map i !~/.config/lf/preview "$f" "$(tput cols)" "$(tput lines)" | less -R
+
+# Recovery toggles (if files vanish: zd = dirs-only off, zf = clear filter)
+map zd :set dironly!
+map zf :setfilter
+
+# ── Safe delete with confirmation ────────────────────────────────────────────
+cmd delete ${{
+  set -f
+  printf "\033[38;5;215mDelete %d item(s)?\033[0m [y/N] " "$#fx"
+  read -r ans
+  [ "$ans" = "y" ] && rm -rf -- $fx
+}}
+
+# ── Extract archives ─────────────────────────────────────────────────────────
+cmd extract ${{
+  set -f
+  case "$f" in
+    *.tar.bz2|*.tbz2) tar xjvf "$f" ;;
+    *.tar.gz|*.tgz) tar xzvf "$f" ;;
+    *.tar.xz|*.txz) tar xJvf "$f" ;;
+    *.tar) tar xvf "$f" ;;
+    *.zip) unzip "$f" ;;
+    *.rar) unrar x "$f" ;;
+    *.7z) 7z x "$f" ;;
+    *) printf "Cannot extract: %s\n" "$f" >&2 ;;
+  esac
+}}
+
+# ── Title bar (Ghostty / supported terminals) ────────────────────────────────
+cmd on-cd &{{
+  printf '\033]0;lf — %s\033\\' "${PWD/#$HOME/~}"
+}}
+
+on-cd
