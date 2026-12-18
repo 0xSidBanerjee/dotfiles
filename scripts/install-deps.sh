@@ -3,7 +3,7 @@
 set -euo pipefail
 
 packages=(chafa poppler)
-casks=(font-cascadia-mono-nf)
+casks=(font-jetbrains-mono)
 
 for pkg in "${packages[@]}"; do
   if brew list "$pkg" &>/dev/null; then

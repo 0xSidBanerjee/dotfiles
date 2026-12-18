@@ -1,0 +1,91 @@
+# ~/.zshrc — portable (macOS + Fedora/Linux). Machine-specific bits go in ~/.zshrc.local
+
+# --- Performance ---
+ZSH_DISABLE_COMPFIX=true
+
+# --- OS detection ---
+if [[ "$OSTYPE" == darwin* ]]; then
+  export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+  BREW_PREFIX="$(brew --prefix 2>/dev/null)"
+  # GNU coreutils — match Linux behavior
+  for p in gnu-sed gawk grep coreutils; do
+    [[ -d "$BREW_PREFIX/opt/$p/libexec/gnubin" ]] && export PATH="$BREW_PREFIX/opt/$p/libexec/gnubin:$PATH"
+  done
+  ZSH_PLUGIN_DIRS=("$BREW_PREFIX/share")
+else
+  export PATH="$HOME/.local/bin:$PATH"
+  ZSH_PLUGIN_DIRS=(/usr/share "$HOME/.local/share/zsh-plugins")
+fi
+
+# --- Environment ---
+export EDITOR='nvim'
+export HISTFILE="$HOME/.zhistory"
+export HISTSIZE=10000
+export SAVEHIST=10000
+export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_DEFAULT_OPTS='--height 40% --layout=reverse --border --preview "bat --color=always {}"'
+
+# Catppuccin shell colors (before autosuggestions / syntax highlighting)
+source ~/.config/zsh/catppuccin-shell.zsh
+source ~/.config/zsh/eza.sh
+
+# --- Zsh Options ---
+setopt AUTO_CD SHARE_HISTORY HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS
+setopt HIST_EXPIRE_DUPS_FIRST HIST_VERIFY EXTENDED_GLOB
+
+# --- Plugins (first match wins) ---
+_load_plugin() {  # _load_plugin <name>
+  local d f
+  for d in "${ZSH_PLUGIN_DIRS[@]}"; do
+    f="$d/$1/$1.zsh"
+    [[ -f $f ]] && { source "$f"; return; }
+  done
+}
+_load_plugin zsh-autosuggestions
+_load_plugin zsh-syntax-highlighting
+_load_plugin zsh-history-substring-search
+if [[ -f ~/.fzf.zsh ]]; then source ~/.fzf.zsh
+elif command -v fzf >/dev/null; then source <(fzf --zsh); fi
+
+# --- Starship Prompt ---
+eval "$(starship init zsh)"
+
+# --- Aliases ---
+alias cat='bat'
+alias grep='rg'
+alias find='fd'
+alias vi='nvim'
+alias ngit='GIT_SSL_NO_VERIFY=true git'
+alias shazam='export $(xargs < .env)'
+alias gradlerun='./gradlew bootRun'
+alias dkr='docker'
+alias dc='docker compose'
+alias k='kubectl'
+
+# --- Keybindings ---
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey '^P'   history-substring-search-up
+bindkey '^N'   history-substring-search-down
+bindkey -r "^T"
+bindkey '^R'   fzf-history-widget
+bindkey '^E'   edit-command-line
+
+# --- Functions ---
+gs() { git status -sb && git diff --stat }
+fcd() {
+  local dir
+  dir=$(fd --type d --hidden --exclude .git | fzf --preview 'eza --tree --icons {}') && cd "$dir"
+}
+
+# --- Completions ---
+autoload -Uz compinit && compinit -C
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+zstyle ':completion:*' menu select
+
+# --- Tools ---
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+# --- Machine-specific overrides (conda, SDKs, etc.) ---
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

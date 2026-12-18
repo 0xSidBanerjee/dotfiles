@@ -24,6 +24,8 @@ deploy_exec() {
   echo "  ✓ $dest"
 }
 
+sedi() { if [[ "$OSTYPE" == darwin* ]] && ! sed --version >/dev/null 2>&1; then sed -i '' "$@"; else sed -i "$@"; fi; }
+
 # Ghostty — preserve existing blur settings if config already exists
 GHOSTTY_DEST="$HOME/.config/ghostty/config"
 if [[ -f $GHOSTTY_DEST ]]; then
@@ -34,16 +36,21 @@ fi
 deploy_file "$TERMINAL/ghostty/config" "$GHOSTTY_DEST"
 
 if [[ -n ${blur_radius:-} ]]; then
-  sed -i '' "s/^background-blur-radius = .*/background-blur-radius = $blur_radius/" "$GHOSTTY_DEST"
+  sedi "s/^background-blur-radius = .*/background-blur-radius = $blur_radius/" "$GHOSTTY_DEST"
 fi
 if [[ -n ${bg_opacity:-} ]]; then
-  sed -i '' "s/^background-opacity = .*/background-opacity = $bg_opacity/" "$GHOSTTY_DEST"
+  sedi "s/^background-opacity = .*/background-opacity = $bg_opacity/" "$GHOSTTY_DEST"
 fi
 
 deploy_file "$TERMINAL/starship.toml" "$HOME/.config/starship.toml"
 deploy_file "$TERMINAL/zsh/catppuccin-shell.zsh" "$HOME/.config/zsh/catppuccin-shell.zsh"
 deploy_file "$TERMINAL/zsh/eza.sh" "$HOME/.config/zsh/eza.sh"
 deploy_file "$TERMINAL/eza/eza.sh" "$HOME/.config/eza/eza.sh"
+# Portable zshrc: Linux only (your Mac ~/.zshrc has conda/SDK bits; never overwritten)
+if [[ "$OSTYPE" != darwin* ]]; then
+  [[ -f $HOME/.zshrc && ! -f $HOME/.zshrc.pre-dotfiles ]] && cp "$HOME/.zshrc" "$HOME/.zshrc.pre-dotfiles"
+  deploy_file "$TERMINAL/zsh/zshrc" "$HOME/.zshrc"
+fi
 deploy_file "$TERMINAL/yazi/theme.toml" "$HOME/.config/yazi/theme.toml"
 
 deploy_file "$TERMINAL/lf/lfrc" "$HOME/.config/lf/lfrc"

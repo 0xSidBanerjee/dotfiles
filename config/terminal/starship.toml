@@ -1,149 +1,177 @@
-# Minimal Catppuccin Mocha prompt — colored text only, no backgrounds or icon glyphs
+# Catppuccin Mocha, two-line pill prompt (needs a Nerd Font)
 "$schema" = "https://starship.rs/config-schema.json"
-
 palette = "catppuccin_mocha"
 scan_timeout = 100
-command_timeout = 500
+command_timeout = 1000
 follow_symlinks = false
-add_newline = false
+add_newline = true
+format = '$os$username$hostname$directory$git_branch$git_commit$git_state$git_status$git_metrics${custom.git_worktree}$c$golang$java$kotlin$gradle$nodejs$bun$python$conda$rust$lua$ruby$terraform$package$docker_context$kubernetes$fill$status$jobs$cmd_duration$battery$time$line_break$character'
 
-format = """
-$directory\
-$git_branch\
-$git_status\
-${custom.git_worktree}\
-$line_break\
-$character\
-"""
-right_format = "$docker_context$nodejs$java$python$rust$golang$kotlin$package$cmd_duration"
+[os]
+disabled = false
+format = '([](fg:mauve)[$symbol](bg:mauve fg:crust bold)[](fg:mauve) )'
+
+[os.symbols]
+Macos = ""
+Linux = ""
+
+[username]
+format = '([](fg:mauve)[$user](bg:mauve fg:crust bold)[](fg:mauve) )'
+
+[hostname]
+ssh_only = true
+format = '([](fg:maroon)[$ssh_symbol$hostname](bg:maroon fg:crust bold)[](fg:maroon) )'
 
 [directory]
-style = "bold fg:teal"
-format = "[$path]($style) "
 truncation_length = 4
 truncate_to_repo = true
+truncation_symbol = ".../"
+read_only = ""
+format = '([](fg:blue)[ $path( $read_only)](bg:blue fg:crust bold)[](fg:blue) )'
 
 [git_branch]
-symbol = "on "
-style = "fg:blue"
-format = "[$symbol$branch]($style)"
+symbol = ""
+format = '([](fg:peach)[$symbol $branch(:$remote_branch)](bg:peach fg:crust bold)[](fg:peach) )'
+
+[git_commit]
+tag_disabled = false
+format = '([](fg:flamingo)[ $hash$tag](bg:flamingo fg:crust bold)[](fg:flamingo) )'
+
+[git_state]
+format = '([](fg:red)[$state( $progress_current/$progress_total)](bg:red fg:crust bold)[](fg:red) )'
 
 [git_status]
-style = "fg:yellow"
-format = "[$all_status$ahead_behind]($style)"
-staged = "[+${count}](green)"
-modified = "[!${count}](yellow)"
-renamed = "[>${count}](blue)"
-deleted = "[-${count}](red)"
-untracked = "[?${count}](red)"
-stashed = "[=${count}](mauve)"
-conflicted = "[x${count}](red bold)"
-ahead = "[^${count}](teal)"
-behind = "[v${count}](peach)"
-diverged = "[^${ahead_count}v${behind_count}](mauve)"
+conflicted = "  ${count}"
+stashed = "  ${count}"
+deleted = "  ${count}"
+renamed = "  ${count}"
+modified = "  ${count}"
+staged = "  ${count}"
+untracked = "  ${count}"
+ahead = "  ${count}"
+behind = "  ${count}"
+diverged = "  ${ahead_count}  ${behind_count}"
+format = '([](fg:yellow)[$all_status$ahead_behind ](bg:yellow fg:crust bold)[](fg:yellow) )'
+
+[git_metrics]
+disabled = false
+added_style = 'bold fg:green'
+deleted_style = 'bold fg:red'
+format = '([+$added]($added_style) )([-$deleted]($deleted_style) )'
 
 [custom.git_worktree]
 description = "Git worktree indicator"
-command = """
-if git rev-parse --git-dir >/dev/null 2>&1; then
-  common_dir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-  git_dir=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null)
-  if [ "$common_dir" != "$git_dir" ]; then
-    echo " wt"
-  fi
-fi
-"""
-when = "git rev-parse --is-inside-work-tree >/dev/null 2>&1"
-format = "[$output](fg:green)"
+command = '[ "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" ] && echo worktree'
+when = true
 require_repo = true
-ignore_timeout = true
-
-[character]
-success_symbol = "[>](bold fg:green)"
-error_symbol = "[x](bold fg:red)"
-vimcmd_symbol = "[<](bold fg:yellow)"
-
-[nodejs]
-symbol = "node"
-style = "fg:green"
-format = " [$symbol $version]($style)"
-
-[java]
-symbol = "java"
-style = "fg:blue"
-format = " [$symbol $version]($style)"
-
-[python]
-symbol = "py"
-style = "fg:yellow"
-format = " [$symbol $version]($style)"
-
-[rust]
-symbol = "rs"
-style = "fg:peach"
-format = " [$symbol $version]($style)"
-
-[golang]
-symbol = "go"
-style = "fg:teal"
-format = " [$symbol $version]($style)"
-detect_files = ["go.mod"]
-
-[kotlin]
-symbol = "kt"
-style = "fg:mauve"
-format = " [$symbol $version]($style)"
-
-[docker_context]
-symbol = "docker"
-style = "fg:blue"
-format = " [$symbol $context]($style)"
-only_with_files = true
-
-[cmd_duration]
-min_time = 1_000
-style = "fg:yellow"
-format = " [${duration}]($style)"
-
-[package]
-style = "fg:lavender"
-format = " [$symbol $version]($style)"
-
-[username]
-disabled = true
-
-[line_break]
-disabled = false
-
-[time]
-disabled = true
-
-[custom.giturl]
-disabled = true
-
-[os]
-disabled = true
-
-[memory_usage]
-disabled = true
-
-[aws]
-disabled = true
-
-[kubernetes]
-disabled = true
-
-[bun]
-disabled = true
+format = '([](fg:pink)[$output](bg:pink fg:crust bold)[](fg:pink) )'
 
 [c]
-disabled = true
+symbol = ""
+format = '([](fg:sapphire)[$symbol( $version)](bg:sapphire fg:crust bold)[](fg:sapphire) )'
 
-[php]
-disabled = true
+[golang]
+symbol = ""
+detect_files = ["go.mod"]
+format = '([](fg:teal)[$symbol( $version)](bg:teal fg:crust bold)[](fg:teal) )'
 
-[haskell]
-disabled = true
+[java]
+symbol = ""
+format = '([](fg:maroon)[$symbol( $version)](bg:maroon fg:crust bold)[](fg:maroon) )'
+
+[kotlin]
+symbol = ""
+format = '([](fg:mauve)[$symbol( $version)](bg:mauve fg:crust bold)[](fg:mauve) )'
+
+[gradle]
+symbol = ""
+format = '([](fg:teal)[$symbol( $version)](bg:teal fg:crust bold)[](fg:teal) )'
+
+[nodejs]
+symbol = ""
+format = '([](fg:green)[$symbol( $version)](bg:green fg:crust bold)[](fg:green) )'
+
+[bun]
+symbol = ""
+format = '([](fg:rosewater)[$symbol( $version)](bg:rosewater fg:crust bold)[](fg:rosewater) )'
+
+[python]
+symbol = ""
+format = '([](fg:yellow)[$symbol( $version)( $virtualenv)](bg:yellow fg:crust bold)[](fg:yellow) )'
+
+[rust]
+symbol = ""
+format = '([](fg:peach)[$symbol( $version)](bg:peach fg:crust bold)[](fg:peach) )'
+
+[lua]
+symbol = ""
+format = '([](fg:sapphire)[$symbol( $version)](bg:sapphire fg:crust bold)[](fg:sapphire) )'
+
+[ruby]
+symbol = ""
+format = '([](fg:red)[$symbol( $version)](bg:red fg:crust bold)[](fg:red) )'
+
+[terraform]
+symbol = "󱁢"
+format = '([](fg:lavender)[$symbol( $version)](bg:lavender fg:crust bold)[](fg:lavender) )'
+
+[conda]
+symbol = ""
+ignore_base = true
+format = '([](fg:green)[$symbol $environment](bg:green fg:crust bold)[](fg:green) )'
+
+[package]
+symbol = ""
+format = '([](fg:flamingo)[$symbol $version](bg:flamingo fg:crust bold)[](fg:flamingo) )'
+
+[docker_context]
+symbol = ""
+only_with_files = true
+format = '([](fg:sky)[$symbol $context](bg:sky fg:crust bold)[](fg:sky) )'
+
+[kubernetes]
+symbol = "󱃾"
+disabled = false
+detect_files = ["Chart.yaml", "kustomization.yaml", "skaffold.yaml"]
+detect_folders = ["k8s", "charts"]
+format = '([](fg:lavender)[$symbol $context( $namespace)](bg:lavender fg:crust bold)[](fg:lavender) )'
+
+[fill]
+symbol = " "
+
+[status]
+disabled = false
+format = '([](fg:red)[ $status( $signal_name)](bg:red fg:crust bold)[](fg:red) )'
+
+[jobs]
+symbol = ""
+format = '([](fg:pink)[$symbol $number](bg:pink fg:crust bold)[](fg:pink) )'
+
+[cmd_duration]
+min_time = 1000
+format = '([](fg:rosewater)[ $duration](bg:rosewater fg:crust bold)[](fg:rosewater) )'
+
+[battery]
+full_symbol = " "
+charging_symbol = " "
+discharging_symbol = " "
+format = '([](fg:surface0)[$symbol$percentage]($style)[](fg:surface0) )'
+[[battery.display]]
+threshold = 20
+style = "bold bg:surface0 fg:red"
+[[battery.display]]
+threshold = 50
+style = "bold bg:surface0 fg:yellow"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = '([](fg:lavender)[ $time](bg:lavender fg:crust bold)[](fg:lavender) )'
+
+[character]
+success_symbol = "[❯](bold fg:green)"
+error_symbol = "[❯](bold fg:red)"
+vimcmd_symbol = "[❮](bold fg:yellow)"
 
 [palettes.catppuccin_mocha]
 crust = "#11111b"
